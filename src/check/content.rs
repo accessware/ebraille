@@ -42,7 +42,7 @@ const CORE_TYPES: [&str; 25] = [
 ];
 
 /// Elements that load a file, and the attribute that names it.
-const LOADERS: [(&str, &str, &str); 11] = [
+const LOADERS: [(&str, &str, &str); 12] = [
 	(XHTML, "img", "src"),
 	(XHTML, "source", "src"),
 	(XHTML, "audio", "src"),
@@ -53,6 +53,7 @@ const LOADERS: [(&str, &str, &str); 11] = [
 	(XHTML, "embed", "src"),
 	(XHTML, "iframe", "src"),
 	(XHTML, "input", "src"),
+	(XHTML, "script", "src"),
 	(SVG, "image", "href"),
 ];
 

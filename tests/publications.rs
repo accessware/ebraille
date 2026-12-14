@@ -44,7 +44,7 @@ const PACKAGE: &str = r##"<package xmlns="http://www.idpf.org/2007/opf" version=
 	</metadata>
 	<manifest>
 		<item id="nav" href="index.html" media-type="application/xhtml+xml" properties="nav"/>
-		<item id="one" href="ebraille/one.html" media-type="application/xhtml+xml"/>
+		<item id="one" href="ebraille/one.html" media-type="application/xhtml+xml" properties="mathml"/>
 		<item id="notes" href="ebraille/notes.html" media-type="application/xhtml+xml"/>
 		<item id="css" href="ebraille/book.css" media-type="text/css"/>
 		<item id="map" href="ebraille/map%201.png" media-type="image/png"/>
@@ -57,7 +57,8 @@ const ENTRY_PAGE: &str = r#"<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epu
 	<head><title>Contents</title><link rel="publication" href="package.opf" type="application/oebps-package+xml"/></head>
 	<body>
 		<nav epub:type="toc" role="doc-toc" aria-label="Contents"><ol>
-			<li><a href="ebraille/one.html">⠠⠕⠝⠑</a><ol><li><span>⠠⠞⠺⠕</span></li></ol></li>
+			<li><span>⠠⠏⠜⠞</span><ol><li><a href="ebraille/one.html">⠠⠕⠝⠑</a></li></ol></li>
+			<li><a href="ebraille/notes.html">⠠⠝⠕⠞⠑⠎</a></li>
 		</ol></nav>
 		<nav epub:type="page-list" role="doc-pagelist"><ol><li><a href="ebraille/one.html#p1" title="1">⠼⠁</a></li></ol></nav>
 		<nav epub:type="landmarks"><ol><li><a epub:type="bodymatter" href="ebraille/one.html">⠃⠕⠙⠽</a></li></ol></nav>
@@ -81,6 +82,8 @@ const NOTES: &str = r#"<html xmlns="http://www.w3.org/1999/xhtml"><head><title>N
 
 const CSS: &str = "p { margin: 0 2ch }\n.toc { list-style: none }\n";
 
+const IMAGE: &[u8] = include_bytes!("map.png");
+
 type Book = Vec<(String, Vec<u8>)>;
 
 fn book() -> Book {
@@ -92,10 +95,10 @@ fn book() -> Book {
 		("ebraille/one.html", CHAPTER),
 		("ebraille/notes.html", NOTES),
 		("ebraille/book.css", CSS),
-		("ebraille/map 1.png", "PNG"),
-		("ebraille/map.pdf", "PDF"),
+		("ebraille/map.pdf", "%PDF-1.4"),
 	];
-	files.into_iter().map(|(name, text)| (name.to_owned(), text.as_bytes().to_vec())).collect()
+	let image = ("ebraille/map 1.png".to_owned(), IMAGE.to_vec());
+	files.into_iter().map(|(name, text)| (name.to_owned(), text.as_bytes().to_vec())).chain([image]).collect()
 }
 
 /// The book with one piece of text replaced.
@@ -325,15 +328,17 @@ fn a_folder_needs_no_container_or_mimetype() {
 		assert_eq!(lines(&ebraille::check(&path).unwrap()), Vec::<String>::new(), "{}", path.display());
 		let mut publication = Publication::open(&path).unwrap();
 		assert!(!publication.is_packaged());
-		assert_eq!(publication.read("ebraille/map 1.png").unwrap(), b"PNG");
+		assert_eq!(publication.read("ebraille/map 1.png").unwrap(), IMAGE);
 		assert!(matches!(publication.read("../book.ebrl"), Err(Error::NotFound(_))));
 	}
 }
 
 #[test]
 fn scripts_are_allowed_in_the_entry_page_only_outside_the_spine() {
-	let scripted = with("index.html", "</head>", "<script src=\"app.js\"></script></head>");
+	let scripted = with("index.html", "</head>", "<script>start()</script></head>");
 	assert_eq!(lines(&check("scripted", &scripted)), Vec::<String>::new());
+	let missing = check("script-file", &with("index.html", "</head>", "<script src=\"app.js\"></script></head>"));
+	assert_eq!(missing.findings.iter().map(|finding| finding.rule).collect::<Vec<_>>(), [Rule::Manifest]);
 	let mut in_spine = with("package.opf", "<spine>", r#"<spine><itemref idref="nav"/>"#);
 	in_spine.retain(|(name, _)| name != "index.html");
 	in_spine.extend(scripted.into_iter().filter(|(name, _)| name == "index.html"));
@@ -370,8 +375,9 @@ fn reads_what_a_publication_is() {
 	assert_eq!(package.item("map").unwrap().location.path(), Some("ebraille/map 1.png"));
 	assert!(publication.read_text("ebraille/one.html").unwrap().contains("⠠⠕⠝⠑"));
 	let navigation = publication.navigation(&package).unwrap();
-	assert_eq!(navigation.contents[0].label, "⠠⠕⠝⠑");
-	assert_eq!(navigation.contents[0].children[0].target, None);
+	assert_eq!(navigation.contents[0].label, "⠠⠏⠜⠞");
+	assert_eq!(navigation.contents[0].target, None);
+	assert_eq!(navigation.contents[0].children[0].label, "⠠⠕⠝⠑");
 	assert_eq!(navigation.pages[0].title.as_deref(), Some("1"));
 	let target = Reference::Local { path: "ebraille/one.html".to_owned(), fragment: Some("p1".to_owned()) };
 	assert_eq!(navigation.pages[0].target, Some(target));
@@ -380,7 +386,7 @@ fn reads_what_a_publication_is() {
 
 #[test]
 fn reads_and_checks_a_book_with_its_print_beside_it() {
-	let print = r#"<rootfile xmlns:rendition="http://www.idpf.org/2013/rendition" full-path="original/package.opf" rendition:accessMode="textual"/></rootfiles>"#;
+	let print = r#"<rootfile xmlns:rendition="http://www.idpf.org/2013/rendition" full-path="original/package.opf" media-type="application/oebps-package+xml" rendition:accessMode="textual"/></rootfiles>"#;
 	let mut book = with("META-INF/container.xml", "</rootfiles>", print);
 	let package = PACKAGE.replace("en-Brai-US", "en-US").replace("ebraille/", "").replace("World", "Print");
 	book.push(("original/package.opf".to_owned(), package.into_bytes()));
