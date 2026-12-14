@@ -1,0 +1,30 @@
+[package]
+name = "ebraille"
+version = "0.1.0"
+description = "Reads eBraille 1.0 publications, and checks them against the specification."
+edition = "2024"
+rust-version = "1.89"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/accessware/ebraille"
+documentation = "https://docs.rs/ebraille"
+keywords = ["braille", "ebraille", "epub", "accessibility", "ebook"]
+categories = ["accessibility", "parser-implementations", "command-line-utilities"]
+exclude = [".github/", "prek.toml", "renovate.json", "rustfmt.toml"]
+
+[dependencies]
+roxmltree = "0.21.2"
+thiserror = "2.0.21"
+zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
+
+[lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+cargo = { level = "warn", priority = -1 }
+# The macros some dependencies use are between versions of syn.
+multiple_crate_versions = "allow"
+nursery = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
