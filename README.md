@@ -1,6 +1,6 @@
 # ebraille
 
-Reads [eBraille 1.0](https://daisy.github.io/ebraille/published/1.0/) publications, and checks them against the specification. No unsafe code, no C dependencies.
+Reads [eBraille 1.0](https://daisy.github.io/ebraille/published/1.0/) publications, and checks them against the specification.
 
 eBraille is the DAISY Consortium's format for braille books: an EPUB 3 publication whose text is Unicode braille, as one `.ebrl` file or a folder of files.
 
