@@ -22,8 +22,8 @@
 </p>
 <p id="status" role="status"></p>
 
-<section id="results" aria-labelledby="results-heading" hidden>
-<h2 id="results-heading">Results</h2>
+<div id="results" hidden>
+<h2>Results</h2>
 <p id="summary"></p>
 <p>This checks only the rules that eBraille adds to EPUB. A book also has to be a valid EPUB, which <a href="https://www.w3.org/publishing/epubcheck/">EPUBCheck</a> checks.</p>
 <p>
@@ -31,16 +31,14 @@
 <button type="button" id="save">Save report</button>
 </p>
 <div id="problems"></div>
-</section>
+</div>
 
-<section aria-labelledby="about-heading">
-<h2 id="about-heading">What it checks</h2>
+<h2>What it checks</h2>
 <ul>
 <li>Errors break something the specification requires. Warnings go against something it recommends.</li>
 <li>Only the braille is checked, not a print version packaged with it.</li>
 <li>It doesn't check accessibility, media overlays, or whether the braille is right.</li>
 </ul>
-</section>
 </main>
 <footer>
 <p><a href="https://github.com/accessware/ebraille">Source code and command-line version on GitHub</a>. <a href="https://github.com/accessware/ebraille/issues/new">Report a problem with the checker</a>.</p>
