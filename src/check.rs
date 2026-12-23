@@ -6,7 +6,12 @@ mod entry_page;
 mod file_set;
 mod package;
 
-use std::{collections::HashMap, fmt, path::Path};
+use std::{
+	collections::HashMap,
+	fmt,
+	io::{Read, Seek},
+	path::Path,
+};
 
 use crate::{Error, Reference, Result, files::Files};
 
@@ -142,6 +147,42 @@ rules! {
 	Landmarks = "landmarks", Error, "8.3.3";
 }
 
+impl Rule {
+	/// The address of its [`section`](Self::section) in the published specification.
+	#[must_use]
+	pub fn url(self) -> String {
+		let anchor = match self.section() {
+			"3.3" => "foreign-res",
+			"3.4" => "fallbacks",
+			"3.5" => "res-location",
+			"3.8" => "xml-conformance",
+			"4.2" => "fileset-structure",
+			"4.3" => "fileset-naming",
+			"4.4" => "fileset-urls",
+			"4.5" => "multiple-renditions",
+			"4.7" => "ebrl-packaged-fileset",
+			"5.2" => "package-elem",
+			"5.3.3" => "meta-req",
+			"5.3.4" => "meta-rec",
+			"5.4" => "manifest",
+			"5.5" => "spine",
+			"5.6" => "package-unsupported",
+			"6.2" => "xhtml",
+			"6.2.1" => "xhtml-char-encoding",
+			"6.2.3" => "xhtml-no-support",
+			"6.3.2" => "css-req",
+			"6.3.3" => "media-queries",
+			"7" => "ebrl-rendering-control",
+			"8.2" => "nav-req",
+			"8.3.1" => "nav-toc",
+			"8.3.2" => "page-list",
+			"8.3.3" => "landmarks",
+			_ => "",
+		};
+		format!("https://daisy.github.io/ebraille/published/1.0/#{anchor}")
+	}
+}
+
 /// A place where a publication breaks a [`Rule`].
 ///
 /// It displays as one line, such as `error: package.opf: dc:format is missing (5.3.3, missing-metadata)`.
@@ -274,6 +315,17 @@ pub fn check(path: impl AsRef<Path>) -> Result<Report> {
 	Ok(report)
 }
 
+/// Checks an `.ebrl` file from any source of bytes, as [`check()`] does. The extension of the file it came from isn't checked.
+///
+/// Unlike [`Publication::check`](crate::Publication::check), this also works when the package document is missing or damaged, which is then in the report.
+///
+/// # Errors
+///
+/// If it isn't a ZIP file, or can't be read. Mistakes in its files are in the report.
+pub fn check_reader(reader: impl Read + Seek + Send + 'static) -> Result<Report> {
+	run(&mut Files::zip(Box::new(reader))?)
+}
+
 pub fn run(files: &mut Files) -> Result<Report> {
 	let mut checker = Checker { files, report: Findings::default(), media_types: HashMap::new() };
 	let path = checker.file_set()?;
@@ -362,5 +414,12 @@ mod tests {
 	#[test]
 	fn every_rule_has_its_own_id() {
 		assert_eq!(Rule::ALL.iter().map(|rule| rule.id()).collect::<HashSet<_>>().len(), Rule::ALL.len());
+	}
+
+	#[test]
+	fn every_rule_links_to_its_section() {
+		for rule in Rule::ALL {
+			assert!(!rule.url().ends_with('#'), "{} has no anchor", rule.section());
+		}
 	}
 }

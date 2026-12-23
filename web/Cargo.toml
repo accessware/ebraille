@@ -1,0 +1,27 @@
+[package]
+name = "ebraille-web"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The web page that checks eBraille publications in the browser."
+
+# Its own workspace, so that wasm-bindgen stays out of the library's build.
+[workspace]
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ebraille = { path = ".." }
+# The wasm-bindgen program that is run on the result has to be the same version.
+wasm-bindgen = "=0.2.130"
+
+[profile.release]
+# The smallest code: the page is downloaded before it can be used.
+opt-level = "z"
+lto = true
+codegen-units = 1

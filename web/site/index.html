@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Checks eBraille books against the eBraille 1.0 specification, in your browser.">
+<title>eBraille checker</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+<h1>eBraille checker</h1>
+<p>Checks an <code>.ebrl</code> file against the <a href="https://daisy.github.io/ebraille/published/1.0/">eBraille 1.0 specification</a>. The book stays on your computer.</p>
+</header>
+<main>
+<noscript><p>This page needs JavaScript.</p></noscript>
+<p>
+<label for="file">eBraille file</label>
+<input type="file" id="file" accept=".ebrl,.epub,.zip" disabled>
+</p>
+<p id="status" role="status"></p>
+
+<section id="results" aria-labelledby="results-heading" hidden>
+<h2 id="results-heading">Results</h2>
+<p id="summary"></p>
+<p>This checks only the rules that eBraille adds to EPUB. A book also has to be a valid EPUB, which <a href="https://www.w3.org/publishing/epubcheck/">EPUBCheck</a> checks.</p>
+<p>
+<button type="button" id="copy">Copy report</button>
+<button type="button" id="save">Save report</button>
+</p>
+<div id="problems"></div>
+</section>
+
+<section aria-labelledby="about-heading">
+<h2 id="about-heading">What it checks</h2>
+<ul>
+<li>Errors break something the specification requires. Warnings go against something it recommends.</li>
+<li>Only the braille is checked, not a print version packaged with it.</li>
+<li>It doesn't check accessibility, media overlays, or whether the braille is right.</li>
+</ul>
+</section>
+</main>
+<footer>
+<p><a href="https://github.com/accessware/ebraille">Source code and command-line version on GitHub</a>. <a href="https://github.com/accessware/ebraille/issues/new">Report a problem with the checker</a>.</p>
+</footer>
+</body>
+</html>

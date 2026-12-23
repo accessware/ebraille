@@ -60,3 +60,27 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo doc --no-deps --all-features
+  web:
+    name: Web page
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: web
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --release --locked --target wasm32-unknown-unknown
+      # rustfmt.toml uses nightly-only options, and this is the same nightly as in the format check.
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: nightly-2026-12-07
+          components: rustfmt
+      - run: cargo +nightly-2026-12-07 fmt --all --check

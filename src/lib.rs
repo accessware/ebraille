@@ -25,7 +25,7 @@
 //!
 //! # Checking
 //!
-//! [`check()`] reports where a publication breaks the specification's rules. Each [`Finding`] names the [`Rule`] and the section it comes from.
+//! [`check()`] reports where a publication breaks the specification's rules. Each [`Finding`] names the [`Rule`] and the section it comes from. [`check_reader()`] does the same for a file that is in memory.
 //!
 //! ```no_run
 //! # fn main() -> ebraille::Result<()> {
@@ -55,7 +55,7 @@ mod url;
 mod xml;
 
 pub use braille_code::{BrailleCode, Grade, InvalidBrailleCode, Specialization};
-pub use check::{Finding, Report, Rule, Severity, check};
+pub use check::{Finding, Report, Rule, Severity, check, check_reader};
 pub use container::Rendition;
 pub use error::{Error, Result};
 pub use files::{MAX_FILE_SIZE, MAX_FILES};

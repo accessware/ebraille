@@ -45,6 +45,8 @@ for finding in &report.findings {
 }
 ```
 
+For a file that is in memory, use `ebraille::check_reader`.
+
 Or from the command line:
 
 ```sh
@@ -62,6 +64,8 @@ warning: ebraille/css/book.css:17: uses the property color (6.3.2, font-property
 Each finding ends with the section of the specification and the name of the rule. Errors are what the specification requires, and warnings are what it recommends.
 
 `ebraille info book.ebrl` shows the metadata and the table of contents.
+
+[`web/`](https://github.com/accessware/ebraille/tree/master/web) is a web page that does the same in the browser, without uploading the book.
 
 ### What isn't checked
 

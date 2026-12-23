@@ -164,6 +164,10 @@ fn check(name: &str, book: &Book) -> Report {
 	ebraille::check(folder.write("book.ebrl", &zip(book))).expect("a publication that can be read")
 }
 
+fn check_bytes(book: &Book) -> Report {
+	ebraille::check_reader(Cursor::new(zip(book))).expect("a publication that can be read")
+}
+
 fn lines(report: &Report) -> Vec<String> {
 	report.findings.iter().map(ToString::to_string).collect()
 }
@@ -309,6 +313,22 @@ fn a_missing_package_document_or_entry_page_is_reported() {
 		assert!(report.errors().any(|finding| finding.rule == Rule::RequiredFile && finding.path == path));
 		assert!(!report.passed());
 	}
+}
+
+#[test]
+fn a_book_too_damaged_to_open_can_be_checked_from_memory() {
+	assert_eq!(lines(&check_bytes(&book())), Vec::<String>::new());
+	let cases = [
+		(Rule::RequiredFile, without("package.opf")),
+		(Rule::WellFormed, with("package.opf", "</metadata>", "")),
+		(Rule::WellFormed, with("META-INF/container.xml", "</rootfiles>", "")),
+		(Rule::Encoding, with_file("package.opf", b"<package>\xFF</package>")),
+	];
+	for (rule, book) in cases {
+		assert!(Publication::from_reader(Cursor::new(zip(&book))).is_err(), "{} should not open", rule.id());
+		assert!(check_bytes(&book).errors().any(|finding| finding.rule == rule), "{} is not reported", rule.id());
+	}
+	assert!(matches!(ebraille::check_reader(Cursor::new(b"not a zip".to_vec())), Err(Error::Zip(_))));
 }
 
 #[test]
